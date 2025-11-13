@@ -1,4 +1,5 @@
 #include <iostream>
+#include <vector>
 using namespace std;
 
 void createAdjacencyMatrix();
@@ -11,7 +12,7 @@ int main() {
     cout << "1. Adjacency Matrix\n";
     cout << "2. Adjacency List\n";
     cout << "Enter you choice (1 or 2):";
-    cin >> choicel
+    cin >> choice;
 
     if(choice == 1){
        createAdjacencyMatrix();
@@ -33,25 +34,41 @@ void createAdjacencyMatrix(){
      cout << "Enter Number of edges: ";
      cin >> e;
 
-     int adjMatrix[v][v];
-     for (int i = 0; i < v ; i++) 
-        for(int j = 0; j < v; j++)
-           adjMatrix[i][j] = 0;
-
      cout << "Enter edges (u v) where u and v are vertex indices:\n";
-     for(int i = 0; i < e; i++){
-        int u , v;
-        cin >> u >> v;
-        adjMatrix[u][v] = 1;
-        adjMatrix[v][u] = 1;
+     cout << "(Note: Self-Loops are allowed, e.g., 2 2)\n";
+
+     for(int i = 0; i< e;i++) {
+         int u ,w ;
+         cin >> u >> w;
+
+     if( u < 0 || u >= v || w < 0 || w >= v) {
+       cout << "Invalid edges (" << u << " " << w << "). vertices must be between 0 and " ( << v-1 << " . \n";
+       i--;
+       continue;
      }
 
-     cout << "Adjacency Matrix:\n";
-     for(int i = 0 ; i < v ;i++) {
-       for (int j = 0 ; j < v; j++) {
-        cout << adjMatrix[i][j] << " ";
-       }
-       cout << endl;
+     if(u == w){
+        cout << "Self-loop detected at vertex " << u << "\n";
+        adjMatrix[u][w] = 1;
+     }else{
+        adjMatrix[u][w] = 1;
+        adjMatrix[w][u] = 1;
+     }
+     }
+
+     cout << "\nAdjacency Matrix:\n";
+     cout << "    ";
+      for( int i = 0 ; i < v ;i++) {
+         cout << i << " ";
+      }
+     cout << "\n";
+
+     for(int i = 0 ;i < v; i++) {
+        cout << i << ": ";
+        for (int j = 0; j < v ; j++) {
+            cout << adjMatrix[i][j] << " ";
+        }
+        cout << endl;
      }
 }
 
@@ -70,36 +87,64 @@ void creatAdjacencyList() {
     };
 
 
-    Node* adjList[v];
-    for(int i = 0; i < v ; i++)
-      adjList[i] = nullptr;
+    vector<Node*> adjList(v , nullptr);
 
     cout << "Enter edges ( u v ) where u and v are vertex indices:\n";
-    for ( int i = 0; i < e; i++) {
-        int u , v;
-        cin >> u >> v;
-
-        Node * newNode = new Node();
-        newNode->vertex = v;
-        newNode->next = adjList[u];
-        adjList[u] = newNode;
-
-        newNode = new Node();
-        newNode->vertex = u;
-        newNode->next = adjList[v];
-        adjList[v] = newNodel
-    }
-
+    cout << "(Note: Self-Loops are allowed, e.g. 2 2)\n";
     cout << "Adjacency List:\n";
-    for( int i = ol i < v; i++){
-       cout << i << " : ";
-       Node* temp = adjList[i];
-       while(temp) {
-       cout << temp->vertex << " -> ";
-       temp = temp->next;
-       }
-       cout << "nullptr" << endl;
+
+    for(int i = o; i < e; i++) {
+    int u , w;
+    cin >> u >> w;
+
+    if(u < 0|| u >= v || w < 0 || w >= v) {
+      cout << '"Invalid edge (" ,< u << " " << w << ").vertices must be between 0 and " << v-1 <<".\n "; 
+      i--;
+    continue;
     }
+
+
+    if( u == w) {
+      cout << "Slef-Loop detected at vertex " << u << "\n";
+      Node* newNode = new Node();
+      newNode->vertex = u;
+      newNode->next = adjList[u];
+      adjList[u] = newNode;
+    }else{
+      Node* newNode = new Node();
+      newNode->vertex = w;
+      newNode->next = adjList[u];
+      adjList[u] = newNode;
+
+      newNode = new Node();
+      newNode->vertex = u;
+      newNode->next = adjList[w];
+      adjList[w] = newNode;
+   }
+  }
+
+  cout << "\nAdjacency List:\n";
+  for(int i = 0; i < v; i++){
+  cout << i << "; ";
+  Node* temp = adjList[i];
+  while(temp) {
+     cout << temp->vertex << " -> ";
+     temp = temp->next;
+  }
+  cout << " nullptr " << endl;
+ }
+
+  cout <<"\nCleaning up memory.....\n";
+  for(int i = 0 ; i < v;i++) {
+     Node* current = adjList[i];
+     while(current) {
+        Node* toDelete = current;
+        current = current->next;
+        delete toDelete;
+     }
+     adjList[i] = nullptr;
+  }
+  cout << "Memory cleaned up successfully.\n";
 }
 
 
